@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CS:GO Web - Strike Back</title>
+    <meta name="description"
+        content="A high-performance first-person shooter prototype inspired by CS:GO, built with Three.js.">
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&family=Inter:wght@400;600&display=swap"
+        rel="stylesheet">
+</head>
+
+<body>
+    <div id="game-container">
+        <!-- HUD Wrapper -->
+        <div id="hud">
+            <!-- Crosshair -->
+            <div id="crosshair">
+                <div class="line vertical"></div>
+                <div class="line horizontal"></div>
+            </div>
+
+            <!-- Scope Overlay -->
+            <div id="scope-overlay" style="display: none;">
+                <div class="scope-cross-v"></div>
+                <div class="scope-cross-h"></div>
+                <div class="scope-circle"></div>
+            </div>
+
+            <!-- Stats Top Left (Kills/Money) -->
+            <div class="stat-container top-left">
+                <div class="stat-item money">
+                    <span class="label">MONEY</span>
+                    <span id="money-value" class="value">$16000</span>
+                </div>
+                <div class="stat-item kills">
+                    <span class="label">KILLS</span>
+                    <span id="kill-count" class="value">0</span>
+                </div>
+            </div>
+
+            <!-- Health & Armor -->
+            <div class="stat-container bottom-left">
+                <div class="stat-item health">
+                    <span class="label">HEALTH</span>
+                    <span id="health-value" class="value">100</span>
+                </div>
+                <div class="stat-item armor">
+                    <span class="label">ARMOR</span>
+                    <span id="armor-value" class="value">100</span>
+                </div>
+            </div>
+
+            <!-- Ammo & Weapon -->
+            <div class="stat-container bottom-right">
+                <div id="inventory-list"></div>
+                <div class="stat-item weapon">
+                    <span id="weapon-name" class="label">AK-47</span>
+                    <div class="ammo-display">
+                        <span id="ammo-clip" class="value">30</span>
+                        <span class="separator">/</span>
+                        <span id="ammo-reserve" class="value">90</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Kill Feed (Top Right) -->
+            <div id="kill-feed" class="top-right"></div>
+
+            <!-- Interactive Prompts -->
+            <div id="interaction-prompt">PRESS [B] FOR BUY MENU</div>
+        </div>
+
+        <!-- Buy Menu -->
+        <div id="buy-menu" class="overlay" style="display: none;">
+            <div class="buy-menu-wrapper">
+                <div class="buy-header">
+                    <h2>EQUIPMENT BUY MENU</h2>
+                    <div class="buy-money">$16000</div>
+                </div>
+                <div class="buy-body">
+                    <div class="buy-sidebar">
+                        <div class="category-item active" onclick="window.showCategory('pistols', this)">PISTOLS</div>
+                        <div class="category-item" onclick="window.showCategory('rifles', this)">RIFLES</div>
+                        <div class="category-item" onclick="window.showCategory('heavy', this)">HEAVY</div>
+                        <div class="category-item" onclick="window.showCategory('grenades', this)">GRENADES</div>
+                        <div class="category-item" onclick="window.showCategory('gear', this)">GEAR</div>
+                        <div class="category-item" onclick="window.showCategory('skins', this)">SKINS</div>
+                    </div>
+                    <div class="buy-items-container">
+                        <!-- Pistols -->
+                        <div id="cat-pistols" class="buy-category-grid">
+                            <div class="buy-item-card" onclick="window.buyWeapon('DEAGLE')">
+                                <div class="item-name">Desert Eagle</div>
+                                <div class="item-price">$700</div>
+                            </div>
+                            <div class="buy-item-card" onclick="window.buyWeapon('GLOCK-18')">
+                                <div class="item-name">Glock-18</div>
+                                <div class="item-price">$200</div>
+                            </div>
+                        </div>
+                        <!-- Rifles -->
+                        <div id="cat-rifles" class="buy-category-grid" style="display:none">
+                            <div class="buy-item-card" onclick="window.buyWeapon('AK-47')">
+                                <div class="item-name">AK-47</div>
+                                <div class="item-price">$2700</div>
+                            </div>
+                            <div class="buy-item-card" onclick="window.buyWeapon('M4A4')">
+                                <div class="item-name">M4A4</div>
+                                <div class="item-price">$3100</div>
+                            </div>
+                        </div>
+                        <!-- Heavy -->
+                        <div id="cat-heavy" class="buy-category-grid" style="display:none">
+                            <div class="buy-item-card" onclick="window.buyWeapon('AWP')">
+                                <div class="item-name">AWP</div>
+                                <div class="item-price">$4750</div>
+                            </div>
+                        </div>
+                        <!-- Gear -->
+                        <div id="cat-gear" class="buy-category-grid" style="display:none">
+                            <div class="buy-item-card" onclick="window.buyGear('ARMOR')">
+                                <div class="item-name">Armor + Helmet</div>
+                                <div class="item-price">$1000</div>
+                            </div>
+                        </div>
+                        <!-- Grenades -->
+                        <div id="cat-grenades" class="buy-category-grid" style="display:none">
+                            <div class="buy-item-card" onclick="window.buyGrenade('HE-GRENADE')">
+                                <div class="item-name">HE Grenade</div>
+                                <div class="item-price">$300</div>
+                            </div>
+                        </div>
+                        <!-- Skins -->
+                        <div id="cat-skins" class="buy-category-grid" style="display:none">
+                            <!-- Populated dynamically -->
+                        </div>
+                    </div>
+                </div>
+                <div class="buy-footer">
+                    PRESS [B] TO CLOSE
+                </div>
+            </div>
+        </div>
+
+        <!-- Menu / Intro Screen -->
+        <div id="overlay">
+            <div class="menu-content">
+                <h1>STRIKE BACK</h1>
+                <p>Inspired by Counter-Strike : Global Offensive</p>
+
+                <div id="team-select">
+                    <h3>SELECT YOUR FACTION</h3>
+                    <div class="team-buttons">
+                        <button class="team-btn ct" onclick="window.startGame('CT')">COUNTER-TERRORIST</button>
+                        <button class="team-btn t" onclick="window.startGame('T')">TERRORIST</button>
+                    </div>
+                    <button onclick="window.testSound()"
+                        style="margin-top: 15px; background: rgba(255,255,255,0.05); color: #888; border: 1px solid #444; font-size: 0.7rem; cursor: pointer;">TEST
+                        AUDIO SYSTEM</button>
+                </div>
+
+                <div class="controls-hint">
+                    [WASD] Move | [SPACE] Jump | [MOUSE] Aim & Shoot | [R] Reload
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Three.js from CDN -->
+    <script type="importmap">
+        {
+            "imports": {
+                "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
+                "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
+            }
+        }
+    </script>
+    <script type="module" src="main.js?v=8"></script>
+</body>
+
+</html>
